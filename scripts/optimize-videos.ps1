@@ -57,13 +57,13 @@ foreach ($path in $InputPath) {
 
     if ($Mode -ne 'Preview') {
         Convert-EditZapVideo -Source $inputFile.FullName -Destination (Join-Path $output.FullName $name) `
-            -Filter "scale=w='min(iw,if(gte(iw,ih),768,432))':h='min(ih,if(gte(iw,ih),432,768))':force_original_aspect_ratio=decrease:force_divisible_by=2,fps=24" `
-            -Encoding @('-crf', '26', '-maxrate', '760k', '-bufsize', '1520k', '-map', '0:a:0?', '-c:a', 'aac', '-b:a', '72k')
+            -Filter "scale=w='min(iw,if(gte(iw,ih),960,540))':h='min(ih,if(gte(iw,ih),540,960))':force_original_aspect_ratio=decrease:force_divisible_by=2:flags=lanczos,fps=24" `
+            -Encoding @('-crf', '23', '-maxrate', '1050k', '-bufsize', '2100k', '-map', '0:a:0?', '-c:a', 'aac', '-b:a', '72k')
     }
 
     if ($Mode -ne 'Full') {
         Convert-EditZapVideo -Source $inputFile.FullName -Destination (Join-Path $previewDirectory.FullName $name) `
-            -Filter "scale=w='min(iw,if(gte(iw,ih),448,252))':h='min(ih,if(gte(iw,ih),252,448))':force_original_aspect_ratio=decrease:force_divisible_by=2,fps=16" `
-            -Encoding @('-t', '5', '-crf', '29', '-maxrate', '170k', '-bufsize', '340k', '-an')
+            -Filter "scale=w='min(iw,if(gte(iw,ih),512,288))':h='min(ih,if(gte(iw,ih),288,512))':force_original_aspect_ratio=decrease:force_divisible_by=2:flags=lanczos,fps=16" `
+            -Encoding @('-t', '5', '-crf', '26', '-maxrate', '240k', '-bufsize', '480k', '-an')
     }
 }
