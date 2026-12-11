@@ -564,6 +564,7 @@
         });
       }
     });
+    syncInlinePreviews();
   }
 
   tabs.forEach((tab, index) => {
@@ -588,6 +589,38 @@
 
   const preview = one('#jake-preview');
   const video = one('video', preview);
+  const inlinePreviews = all('.portfolio-inline-preview');
+  const visiblePreviews = new Set();
+
+  function syncInlinePreviews() {
+    for (const clip of inlinePreviews) {
+      const shouldPlay = visiblePreviews.has(clip) && !clip.closest('[hidden]') &&
+        !document.hidden && !preview.open && !reduced.matches;
+      if (!shouldPlay) {
+        clip.pause();
+        continue;
+      }
+      if (!clip.getAttribute('src')) clip.src = clip.closest('[data-video]').dataset.video;
+      if (clip.paused) clip.play().catch(() => {});
+    }
+  }
+
+  const portfolioObserver = new IntersectionObserver(entries => {
+    for (const {target, isIntersecting, intersectionRatio} of entries) {
+      if (isIntersecting && intersectionRatio >= .35) visiblePreviews.add(target);
+      else visiblePreviews.delete(target);
+    }
+    syncInlinePreviews();
+  }, {threshold: .35});
+  inlinePreviews.forEach(clip => {
+    clip.muted = true;
+    clip.addEventListener('playing', () => clip.setAttribute('data-playing', ''));
+    clip.addEventListener('pause', () => clip.removeAttribute('data-playing'));
+    portfolioObserver.observe(clip);
+  });
+  document.addEventListener('visibilitychange', syncInlinePreviews);
+  reduced.addEventListener('change', syncInlinePreviews);
+
   frames.forEach(frame => {
     const image = one('img', frame);
     frame.tabIndex = 0;
@@ -599,6 +632,7 @@
       video.poster = image.currentSrc || image.src;
       video.src = frame.dataset.video;
       preview.showModal();
+      syncInlinePreviews();
     }
 
     frame.addEventListener('click', openPreview);
@@ -615,6 +649,7 @@
     video.pause();
     video.removeAttribute('src');
     video.load();
+    syncInlinePreviews();
   });
   compact.addEventListener('change', fitCanvases);
   fitCanvases();

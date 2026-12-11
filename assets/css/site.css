@@ -182,6 +182,17 @@ main .copy-cta.copy-cta-secondary > span { color: var(--text); }
 #portfolio [role="tab"] { min-height: 42px; }
 #portfolio .copy-portfolio-grid > div { position: relative; aspect-ratio: 9 / 16; }
 #portfolio .copy-portfolio-grid [role="button"] { background: var(--surface) !important; }
+.portfolio-inline-preview {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--motion) ease;
+}
+.portfolio-inline-preview[data-playing] { opacity: 1; }
 .copy-preview-label {
   position: absolute;
   inset: auto 0 0;
