@@ -9,8 +9,8 @@
   const process = one('#process section');
   const processCanvas = one('.ugc-canvas', process);
   const steps = all('.copy-grid > div', process);
-  const requests = one('#testimonials section');
-  const requestsCanvas = one('.ugc-canvas', requests);
+  const requests = one('#testimonials');
+  const requestsPanel = one('.demo-requests-panel', requests);
   const requestsCarousel = one('.copy-carousel', requests);
   const sectionCurves = new Map();
   all('main use[data-scroll-path]').forEach(path => {
@@ -23,18 +23,16 @@
   let pinnedDistance = 0;
   let activeStep = -1;
   let requestsDistance = 0;
-  let requestsOffset = 0;
   let updateRequestsSlide;
   let updateDemoFromScroll;
   const measuredContent = '.copy-faq, .ugc-portfolio-grid, .pricing-plans';
 
 
   function fitCanvases() {
-    requestsDistance = reduced.matches ? 0 : Math.max(300, innerHeight * (compact.matches ? .62 : .7));
+    const requestsFit = !reduced.matches && requestsPanel.offsetHeight + 32 <= innerHeight;
+    requestsDistance = requestsFit ? Math.round(Math.min(360, innerHeight * .42)) : 0;
+    requests.classList.toggle('is-scroll-requests', requestsFit);
     requests.style.setProperty('--requests-distance', requestsDistance + 'px');
-    requestsOffset = 0;
-    requestsCanvas.style.top = '0px';
-    requestsCarousel.style.removeProperty('--requests-offset');
     canvases.forEach(surface => {
       const section = surface.parentElement;
       const scale = section.clientWidth / 1600;
@@ -47,9 +45,7 @@
       if (surface === processCanvas) {
         pinnedDistance = pinProcess() ? Math.min(innerHeight * 1.3, scaledHeight * 1.5) : 0;
       }
-      let extraHeight = 0;
-      if (surface === processCanvas) extraHeight = pinnedDistance;
-      if (surface === requestsCanvas) extraHeight = requestsDistance;
+      const extraHeight = surface === processCanvas ? pinnedDistance : 0;
       section.style.height = scaledHeight + extraHeight + 'px';
     });
     queueScroll();
@@ -60,18 +56,13 @@
     revealVisiblePlans();
     updateDemoFromScroll?.();
 
-    if (requestsDistance) {
+    if (!reduced.matches) {
       const bounds = requests.getBoundingClientRect();
       if (bounds.top < innerHeight && bounds.bottom > 0) {
-        const start = requestsCarousel.getBoundingClientRect().top - requestsOffset;
-        requestsOffset = Math.max(0, Math.min(requestsDistance, innerHeight * .12 - start));
-        if (compact.matches) {
-          requestsCarousel.style.setProperty('--requests-offset', requestsOffset + 'px');
-        } else {
-          requestsCanvas.style.top = requestsOffset + 'px';
-        }
-        const slide = Math.min(2, Math.floor(3 * requestsOffset / requestsDistance));
-        updateRequestsSlide?.(slide, requestsOffset > 0 && requestsOffset < requestsDistance);
+        const progress = requestsDistance ? (16 - bounds.top) / requestsDistance
+          : (innerHeight * .76 - bounds.top) / Math.min(innerHeight * .55, bounds.height * .72);
+        const slide = Math.max(0, Math.min(2, Math.floor(progress * 3)));
+        updateRequestsSlide?.(slide, progress > 0 && progress < 1);
       }
     }
     sectionCurves.forEach((paths, section) => {
@@ -100,6 +91,7 @@
   addEventListener('scroll', queueScroll, {passive: true});
   addEventListener('resize', fitCanvases);
   const resizeContent = new ResizeObserver(fitCanvases);
+  resizeContent.observe(requestsPanel);
   all(measuredContent).forEach(element => resizeContent.observe(element));
   hero.querySelectorAll('[style*="blur(12px)"]').forEach(element => {
     element.style.opacity = '1';
@@ -397,6 +389,7 @@
   }
   const demo = one('.editzap-demo');
   if (demo) {
+    const stage = one('.demo-stage', demo);
     const panel = one('.features-sticky-container', demo);
     const originalCopy = one('.ft-card-heading', demo).parentElement;
     const copyStack = document.createElement('div');
@@ -477,15 +470,15 @@
       const canPin = !reduced.matches && panel.offsetHeight > 0 && spareHeight >= 18;
       pinTop = canPin ? Math.min(18, spareHeight / 2) : 0;
       scrollDistance = canPin ? Math.round(Math.min(415, Math.max(210, innerHeight * .43))) : 0;
-      demo.classList.toggle('is-scroll-demo', canPin);
-      demo.style.setProperty('--demo-pin-top', pinTop + 'px');
-      demo.style.setProperty('--demo-scroll-distance', scrollDistance + 'px');
+      stage.classList.toggle('is-scroll-demo', canPin);
+      stage.style.setProperty('--demo-pin-top', pinTop + 'px');
+      stage.style.setProperty('--demo-scroll-distance', scrollDistance + 'px');
       queueScroll();
     }
 
     updateDemoFromScroll = () => {
       if (reduced.matches) return;
-      const bounds = demo.getBoundingClientRect();
+      const bounds = stage.getBoundingClientRect();
       if (bounds.bottom <= 0 || bounds.top >= innerHeight) return;
       const stackBounds = stack.getBoundingClientRect();
       const fraction = scrollDistance
@@ -502,11 +495,10 @@
     fitDemoScroll();
   }
 
-  all('.copy-carousel').forEach(carousel => {
+  function setupRequestsCarousel(carousel) {
     const slides = all('figure', carousel);
     const dots = all('.copy-carousel-dots button', carousel);
     const deck = one('.copy-slide-deck', carousel);
-    const isRequests = carousel === requestsCarousel;
     let active = 0;
     let scrollIndex = 0;
 
@@ -521,34 +513,26 @@
         slide.setAttribute('aria-hidden', String(!selected));
         dots[position].setAttribute('aria-pressed', String(selected));
       });
-      if (isRequests) {
-        animate(slides[active], [
-          {opacity: .2, translate: (direction * 70) + 'px 14px', rotate: (direction * 3) + 'deg', scale: .94},
-          {offset: .58, opacity: 1, translate: (-direction * 11) + 'px -7px', rotate: (-direction * .7) + 'deg', scale: 1.025},
-          {offset: .8, translate: (direction * 4) + 'px 2px', rotate: '0deg', scale: .995},
-          {opacity: 1, translate: '0 0', rotate: '0deg', scale: 1}
-        ], {duration: 480});
-      } else {
-        animate(slides[active], [
-          {opacity: .25, translate: (direction * 25) + 'px 8px', rotate: (direction * 2) + 'deg', scale: .98},
-          {opacity: 1, translate: '0 0', rotate: '0deg', scale: 1}
-        ], {duration: 330});
-      }
+      animate(slides[active], [
+        {opacity: .2, translate: (direction * 70) + 'px 14px', rotate: (direction * 3) + 'deg', scale: .94},
+        {offset: .58, opacity: 1, translate: (-direction * 11) + 'px -7px', rotate: (-direction * .7) + 'deg', scale: 1.025},
+        {offset: .8, translate: (direction * 4) + 'px 2px', rotate: '0deg', scale: .995},
+        {opacity: 1, translate: '0 0', rotate: '0deg', scale: 1}
+      ], {duration: 480});
     }
 
-    if (isRequests) {
-      updateRequestsSlide = (index, inside) => {
-        if (index === scrollIndex) return;
-        scrollIndex = index;
-        if (inside || index === 2) showSlide(index);
-      };
-    }
+    updateRequestsSlide = (index, inside) => {
+      if (index === scrollIndex) return;
+      scrollIndex = index;
+      if (inside || index === 2) showSlide(index);
+    };
 
     one('[aria-label="Anterior"]', carousel).addEventListener('click', () => showSlide(active - 1));
     one('[aria-label="Próximo"]', carousel).addEventListener('click', () => showSlide(active + 1));
     dots.forEach((dot, index) => dot.addEventListener('click', () => showSlide(index)));
     onHorizontalSwipe(deck, direction => showSlide(active + direction));
-  });
+  }
+  setupRequestsCarousel(requestsCarousel);
 
   const tabs = all('#portfolio [role="tab"]');
   const frames = all('#portfolio [data-category]');

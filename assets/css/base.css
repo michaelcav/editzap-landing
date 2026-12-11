@@ -218,9 +218,6 @@ main [style*="background: rgb("] { background-color: var(--surface) !important; 
 #contact [class~="rounded-full"][class~="cursor-default"] { border: 1px solid var(--border); }
 #process span[style*="top: 301px"] { background-color: var(--step-dot, var(--surface)) !important; }
 #process [style*="top: 309px"][class~="origin-left"] { background: var(--brand); }
-#testimonials button[aria-label^="Show testimonial"] { background: var(--muted); min-width: 16px; }
-#testimonials button[aria-pressed="true"],
-#testimonials button[aria-label="Show testimonial 1"]:not([aria-pressed]) { background: var(--lime); }
 #top [class~="bottom-0"][class~="h-[76px]"] { border-block: 1px solid var(--border); }
 
 @media (min-width: 951px) {
@@ -353,19 +350,6 @@ main [style*="background: rgb("] { background-color: var(--surface) !important; 
   #results .group { padding: 12px; }
   #results .tabular-nums { font-size: clamp(26px, 9vw, 56px); }
 
-  #testimonials section > div > :last-child > div { padding: 16px; }
-  #testimonials div:has(> figure) { width: 100% !important; height: auto !important; }
-  #testimonials figure[aria-hidden="true"] { display: none; }
-  #testimonials figure[aria-hidden="false"] {
-    position: relative;
-    inset: auto;
-    padding: 18px;
-    gap: 16px;
-  }
-
-  #testimonials blockquote { font-size: clamp(23px, 5vw, 36px); line-height: 1.15; }
-  #testimonials button[aria-label^="Show testimonial"] { min-height: 24px; }
-  #testimonials :is(button[aria-label="Previous"], button[aria-label="Next"]) { width: 44px; height: 44px; }
   #pricing [class~="rounded-[32px]"] { padding: 22px; transform: none; }
   #pricing h3, #process h3 { font-size: 32px; }
   #process [style*="width: 268px"] > div { transform: none; padding: 20px; }
