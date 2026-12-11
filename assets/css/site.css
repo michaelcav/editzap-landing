@@ -829,9 +829,24 @@ main .editzap-demo.is-scroll-demo > .features-sticky-container {
   aspect-ratio: 1;
   padding: 5px;
   border-radius: 9px;
-  background: linear-gradient(transparent, rgb(9 12 9 / 76%)), url("../images/previa-creator.webp") center 31% / cover;
+  overflow: hidden;
+  background: var(--page);
 }
-.hero-phone-result-frame span { font-size: .9em; font-weight: 800; }
+.hero-phone-result-frame img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 31%;
+}
+.hero-phone-result-frame::after {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(transparent, rgb(9 12 9 / 76%));
+  content: "";
+}
+.hero-phone-result-frame span { position: relative; z-index: 1; font-size: .9em; font-weight: 800; }
 .hero-phone-timeline { display: flex; gap: 3px; }
 .hero-phone-timeline > span { flex: 1; height: 3px; border-radius: 99px; background: var(--green); }
 .hero-phone-timeline > span:nth-child(2) { flex: 1.6; background: var(--lime); }

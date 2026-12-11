@@ -126,7 +126,6 @@
       playingIcon.toggleAttribute('hidden', muted);
     }
 
-    vsl.autoplay = !reduced.matches;
     vsl.muted = true;
     vsl.addEventListener('loadedmetadata', () => {
       vsl.hidden = false;
@@ -149,7 +148,13 @@
       syncVslAudio();
       if (enableSound && vsl.paused) vsl.play().catch(() => {});
     });
-    vsl.src = vslSource;
+    new IntersectionObserver(([entry], observer) => {
+      if (!entry.isIntersecting) return;
+      observer.disconnect();
+      vsl.autoplay = !reduced.matches;
+      vsl.preload = 'metadata';
+      vsl.src = vslSource;
+    }).observe(vsl.parentElement);
   }
   const easing = 'cubic-bezier(.16,1,.3,1)';
   const animated = new Set();
@@ -589,7 +594,7 @@
 
   const preview = one('#jake-preview');
   const video = one('video', preview);
-  const inlinePreviews = all('.portfolio-inline-preview');
+  const inlinePreviews = all('.portfolio-inline-preview[data-preview-src]');
   const visiblePreviews = new Set();
 
   function syncInlinePreviews() {
@@ -600,7 +605,7 @@
         clip.pause();
         continue;
       }
-      if (!clip.getAttribute('src')) clip.src = clip.closest('[data-video]').dataset.video;
+      if (!clip.getAttribute('src')) clip.src = clip.dataset.previewSrc;
       if (clip.paused) clip.play().catch(() => {});
     }
   }
