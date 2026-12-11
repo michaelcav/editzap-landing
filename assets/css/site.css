@@ -323,6 +323,14 @@ main section {
 .ugc-results-surface { background: var(--active) !important; }
 .ugc-canvas .copy-status { min-height: 240px; }
 .ugc-canvas .copy-format { align-items: center; justify-content: center; min-height: 140px; }
+#recursos .copy-heading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  text-align: center;
+}
+#recursos .copy-heading p { max-width: 54ch; margin: 0; }
 #recursos .ugc-service-grid {
   position: absolute;
   inset: 370px 80px auto;
