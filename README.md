@@ -16,4 +16,10 @@ Sirva esta pasta com Live Server ou outro servidor estático e abra o arquivo `i
 
 ## GitHub Pages
 
-Publique a raiz da branch `main`. O arquivo `.nojekyll` mantém a publicação estática. A página preserva a diretiva de desindexação do projeto.
+Publique a raiz da branch `main`. O arquivo `.nojekyll` mantém a publicação estática. A URL canônica da landing aponta para a produção na Vercel.
+
+## Busca e indexação
+
+A página permite indexação do texto e inclui título, descrição e dados estruturados sobre a EditZap. O `robots.txt` permite o acesso de rastreadores de busca e anuncia o sitemap.
+
+A diretiva `noimageindex` protege as imagens incorporadas à landing. Na Vercel, o `vercel.json` também aplica `X-Robots-Tag: noindex` às URLs em `/assets/images/`. O cabeçalho por arquivo depende dessa configuração na hospedagem.
