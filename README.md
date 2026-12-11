@@ -1,18 +1,19 @@
-# EditZap — landing page
+# EditZap
 
-Site estático em HTML, CSS e JavaScript.
+Landing page estática em português, sem dependências de build.
 
 ## Prévia local
 
-Abra `index.html` no navegador ou sirva a pasta com um servidor local, como o Live Server.
+Sirva esta pasta com Live Server ou outro servidor estático e abra o arquivo `index.html`.
+
+## Organização
+
+- `assets/css/` contém a base visual, os componentes e as utilidades usadas na página.
+- `assets/js/site.js` controla os vídeos, filtros, slides e animações.
+- `assets/images/` contém imagens WebP com tamanhos adequados aos componentes.
+- `assets/video/` contém a VSL e os clipes demonstrativos.
+- `assets/fonts/` contém a fonte local e sua licença.
 
 ## GitHub Pages
 
-1. Crie um repositório dedicado à landing page.
-2. Envie o **conteúdo** desta pasta para a raiz do repositório, incluindo `index.html`, os arquivos CSS e JavaScript, os recursos e `.nojekyll`. Os templates e o aplicativo Laravel não precisam ser enviados.
-3. No GitHub, abra **Settings → Pages**, escolha **Deploy from a branch** e selecione **main** e **/ (root)**.
-4. Aguarde o endereço da publicação aparecer na tela de Pages.
-
-Imagens, clipes, fontes, CSS e JavaScript são servidos da própria pasta da landing. Os links de checkout e redes sociais levam a destinos externos quando clicados.
-
-O HTML está com a diretiva noindex, nofollow, noimageindex. A diretiva pede a desindexação da página e das imagens nela incorporadas. O GitHub Pages público continua permitindo o acesso direto ao site e aos arquivos.
+Publique a raiz da branch `main`. O arquivo `.nojekyll` mantém a publicação estática. A página preserva a diretiva de desindexação do projeto.
